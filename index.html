@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chat WebSocket</title>
+  </head>
+
+  <body>
+    <h2>Chat WebSocket</h2>
+
+    <div
+      id="chat"
+      style="
+        border: 1px solid black;
+        height: 200px;
+        overflow: auto;
+        padding: 5px;
+      "
+    ></div>
+
+    <input type="text" id="msg" placeholder="Digite sua mensagem" />
+    <button onclick="enviar()">Enviar</button>
+
+    <script>
+      // pede nome do usuário
+      const nome = prompt("Digite seu nome:") || "Anônimo";
+
+      // cria conexão com o servidor
+      const ws = new WebSocket("ws://localhost:8080");
+
+      // pega a área do chat
+      const chat = document.getElementById("chat");
+
+      // quando conecta
+      ws.onopen = () => {
+        console.log("Conectado ao servidor");
+      };
+
+      // quando recebe mensagem
+      ws.onmessage = (event) => {
+        console.log("Recebido no front:", event.data);
+
+        const mensagem = document.createElement("div");
+        mensagem.textContent = event.data;
+
+        chat.appendChild(mensagem);
+        chat.scrollTop = chat.scrollHeight;
+      };
+
+      // erro de conexão
+      ws.onerror = (erro) => {
+        console.log("Erro na conexão:", erro);
+      };
+
+      // função enviar mensagem
+      function enviar() {
+        const input = document.getElementById("msg");
+
+        if (!input.value.trim()) return;
+
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(
+            JSON.stringify({
+              nome: nome,
+              texto: input.value,
+            }),
+          );
+
+          input.value = "";
+        } else {
+          console.log("WebSocket não conectado");
+        }
+      }
+    </script>
+  </body>
+</html>
